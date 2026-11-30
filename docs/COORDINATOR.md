@@ -50,4 +50,18 @@ szum_subagent({
 - Apply only changes the user has approved. Update each fact in its canonical location; do not turn the discussion into documentation.
 
 ## Session end
+
 Check the diff against the user's approvals. Commit and push all agreed changes, excluding unrelated work. If there are no agreed changes, do not create an empty commit. Report whether the push succeeded.
+
+Then stop both agents with `szum_stop_subagent`, in the same `szum_subagent` plugin:
+
+```js
+szum_stop_subagent({ agent: "coauthor" })
+szum_stop_subagent({ agent: "reviewer" })
+```
+
+- Pass the agent name; a full session id also works. The `[sz-…]` marker in `list_agents` is not a session id and is rejected.
+- An unknown name fails with `subagent "<name>" is not in this tree`. Stopping an idle agent is a no-op, so stopping twice is safe.
+- Stop cancels the running turn and tears down the activation, but it does not erase the conversation: a later `send_message` starts a new turn with the same history.
+- A turn stopped mid-flight returns no reply; the runtime reports only that the agent was stopped before it finished.
+- `list_agents` still lists the agent as `inactive` afterwards, the same row it shows between turns, so it does not confirm the stop.
